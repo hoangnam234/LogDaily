@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dấu Vết">
+<meta name="theme-color" content="#111118">
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiROG6pXUgVuG6v3QiLCJzaG9ydF9uYW1lIjoiROG6pXUgVuG6v3QiLCJzdGFydF91cmwiOiIuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzExMTExOCIsInRoZW1lX2NvbG9yIjoiIzExMTExOCJ9">
+<title>Dấu Vết</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  
+  html, body {
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #111118;
+    color: #e8e8ec;
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    overflow-x: hidden;
+  }
+
+  body { padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom) 16px; }
+  .app { max-width: 480px; margin: 0 auto; padding: 24px 0 60px; }
+
+  textarea:focus, button:focus { outline: none; }
+  textarea::placeholder { color: #6b6b7b; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideDown { from { opacity: 0; max-height: 0; } to { opacity: 1; max-height: 800px; } }
+
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+  .title { font-family: 'Crimson Pro', Georgia, serif; font-size: 32px; font-weight: 600; color: #f0f0f4; letter-spacing: -0.5px; line-height: 1; }
+  .subtitle { font-size: 13px; color: #6b6b7b; margin-top: 4px; font-weight: 300; font-style: italic; font-family: 'Crimson Pro', Georgia, serif; }
+
+  .streak-badge {
+    display: flex; flex-direction: column; align-items: center;
+    background: rgba(232,168,124,0.08); border: 1px solid rgba(232,168,124,0.15);
+    border-radius: 12px; padding: 8px 14px; min-width: 64px;
+  }
+  .streak-number { font-size: 22px; font-weight: 700; color: #E8A87C; line-height: 1; }
+  .streak-label { font-size: 9px; color: #8a8a9a; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .week-row {
+    display: flex; justify-content: space-between; margin-bottom: 24px;
+    padding: 12px 8px; background: rgba(255,255,255,0.02);
+    border-radius: 12px; border: 1px solid rgba(255,255,255,0.04);
+  }
+  .week-day { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .week-day-label { font-size: 10px; color: #6b6b7b; font-weight: 500; text-transform: uppercase; }
+  .week-dot { width: 10px; height: 10px; border-radius: 50%; transition: all 0.3s ease; }
+
+  .tab-row { display: flex; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .tab {
+    flex: 1; background: none; border: none; border-bottom: 2px solid transparent;
+    padding: 10px 0; font-size: 14px; font-weight: 500; cursor: pointer;
+    font-family: inherit; color: #6b6b7b; transition: color 0.2s;
+  }
+  .tab.active { border-bottom-color: #E8A87C; color: #E8A87C; }
+
+  .cat-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .cat-btn {
+    padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 500;
+    cursor: pointer; display: flex; align-items: center; gap: 5px;
+    font-family: inherit; transition: all 0.2s ease;
+    background: rgba(255,255,255,0.03); border: 1.5px solid rgba(255,255,255,0.06); color: #8a8a9a;
+  }
+  .cat-btn.a-work { background: rgba(232,168,124,0.09); border-color: rgba(232,168,124,0.37); color: #E8A87C; }
+  .cat-btn.a-study { background: rgba(133,205,202,0.09); border-color: rgba(133,205,202,0.37); color: #85CDCA; }
+  .cat-btn.a-personal { background: rgba(212,165,229,0.09); border-color: rgba(212,165,229,0.37); color: #D4A5E5; }
+
+  .input-card {
+    background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px; padding: 20px; margin-bottom: 24px;
+  }
+  .input-label { display: block; font-size: 13px; font-weight: 500; color: #b0b0bc; margin-bottom: 8px; }
+  .optional { color: #6b6b7b; font-weight: 300; font-size: 12px; }
+
+  textarea {
+    width: 100%; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px; padding: 10px 14px; color: #e8e8ec; font-size: 16px;
+    font-family: inherit; resize: none; line-height: 1.6; transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  textarea:focus { border-color: rgba(232,168,124,0.3); }
+
+  .submit-btn {
+    width: 100%; margin-top: 16px; padding: 14px;
+    background: linear-gradient(135deg, rgba(232,168,124,0.15), rgba(212,165,229,0.1));
+    border: 1px solid rgba(232,168,124,0.25); border-radius: 10px;
+    color: #E8A87C; font-size: 15px; font-weight: 600; cursor: pointer;
+    font-family: inherit; transition: all 0.2s ease; letter-spacing: 0.3px;
+  }
+  .submit-btn:disabled { opacity: 0.4; }
+  .submit-btn:active:not(:disabled) { transform: scale(0.98); background: linear-gradient(135deg, rgba(232,168,124,0.25), rgba(212,165,229,0.18)); }
+
+  .section-title { font-size: 13px; color: #6b6b7b; font-weight: 500; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.8px; }
+
+  .entry-card {
+    background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; animation: fadeIn 0.3s ease;
+  }
+  .entry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .cat-tag { font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+  .entry-time { font-size: 11px; color: #5a5a6a; }
+  .entry-actions { display: inline-flex; gap: 2px; margin-left: 8px; }
+  .action-btn {
+    background: none; border: none; color: #6b6b7b; cursor: pointer;
+    font-size: 14px; padding: 6px 10px; border-radius: 4px; font-family: inherit;
+  }
+  .action-btn:active { background: rgba(255,255,255,0.08); }
+  .entry-text { font-size: 14px; line-height: 1.6; color: #c8c8d4; margin-bottom: 4px; display: flex; gap: 6px; }
+  .entry-text.stuck { color: #c9a87c; }
+  .entry-icon { font-size: 12px; flex-shrink: 0; margin-top: 3px; }
+
+  .date-group { margin-bottom: 4px; }
+  .date-header {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 14px; background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.04); border-radius: 10px;
+    cursor: pointer; font-family: inherit; transition: background 0.2s;
+  }
+  .date-header:active { background: rgba(255,255,255,0.05); }
+  .date-info { display: flex; align-items: center; gap: 10px; }
+  .date-day { font-size: 11px; color: #6b6b7b; font-weight: 600; text-transform: uppercase; width: 22px; }
+  .date-num { font-size: 14px; color: #b0b0bc; font-weight: 400; }
+  .today-tag { font-size: 11px; color: #E8A87C; font-weight: 500; }
+  .date-meta { display: flex; align-items: center; gap: 10px; }
+  .date-dots { display: flex; gap: 4px; }
+  .mini-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .expand-arrow { color: #5a5a6a; font-size: 12px; }
+
+  .history-entry {
+    padding: 12px 16px; margin-top: 4px; margin-left: 16px;
+    border-left: 2px solid rgba(255,255,255,0.06); animation: fadeIn 0.2s ease;
+  }
+
+  .edit-buttons { display: flex; gap: 8px; margin-top: 10px; }
+  .small-btn {
+    background: none; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px;
+    padding: 8px 16px; font-size: 13px; cursor: pointer; font-family: inherit;
+  }
+  .small-btn:active { background: rgba(255,255,255,0.05); }
+  .small-btn.save { color: #85CDCA; }
+  .small-btn.cancel { color: #8a8a9a; }
+
+  .empty-state { text-align: center; padding: 60px 20px; }
+  .empty-text { font-size: 16px; color: #6b6b7b; font-family: 'Crimson Pro', Georgia, serif; }
+  .empty-subtext { font-size: 13px; color: #4a4a5a; margin-top: 4px; }
+
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+    background: rgba(133,205,202,0.15); border: 1px solid rgba(133,205,202,0.3);
+    color: #85CDCA; padding: 10px 20px; border-radius: 10px; font-size: 13px;
+    font-weight: 500; z-index: 999; animation: fadeIn 0.3s ease;
+    pointer-events: none;
+  }
+  .toast.hide { opacity: 0; transition: opacity 0.3s; }
+
+  .confirm-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6); z-index: 998;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; animation: fadeIn 0.2s ease;
+  }
+  .confirm-box {
+    background: #1a1a24; border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px; padding: 24px; max-width: 300px; width: 100%; text-align: center;
+  }
+  .confirm-text { font-size: 14px; color: #c8c8d4; margin-bottom: 20px; line-height: 1.5; }
+  .confirm-buttons { display: flex; gap: 10px; justify-content: center; }
+  .confirm-btn {
+    padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 500;
+    cursor: pointer; font-family: inherit; border: none;
+  }
+  .confirm-btn.danger { background: rgba(232,100,100,0.15); color: #e88; }
+  .confirm-btn.neutral { background: rgba(255,255,255,0.05); color: #8a8a9a; }
+  .confirm-btn:active { transform: scale(0.97); }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div id="toast-container"></div>
+<div id="confirm-container"></div>
+
+<script>
+const CATS = [
+  { key: "work", label: "Công việc", icon: "◆", color: "#E8A87C" },
+  { key: "study", label: "Học tập", icon: "◇", color: "#85CDCA" },
+  { key: "personal", label: "Cá nhân", icon: "○", color: "#D4A5E5" },
+];
+
+const S = {
+  entries: [],
+  view: "log",
+  cat: "work",
+  expDate: null,
+  editId: null,
+  editDone: "",
+  editStuck: "",
+  editCat: "work",
+  confirmAction: null,
+};
+
+// ── Helpers ──
+function vnNow() {
+  return new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Ho_Chi_Minh" }));
+}
+function getToday() {
+  const d = vnNow();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function getTime() {
+  const d = vnNow();
+  return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+}
+function fmtDate(s) {
+  const d = new Date(s+"T00:00:00");
+  const days = ["CN","T2","T3","T4","T5","T6","T7"];
+  return { day: days[d.getDay()], full: `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}` };
+}
+function streak(entries) {
+  if (!entries.length) return 0;
+  const dates = [...new Set(entries.map(e=>e.date))].sort().reverse();
+  let s = 0, c = new Date(getToday()+"T00:00:00");
+  for (const d of dates) {
+    if (Math.round((c - new Date(d+"T00:00:00"))/864e5) <= 1) { s++; c = new Date(d+"T00:00:00"); }
+    else break;
+  }
+  return s;
+}
+function weekDates() {
+  const d = vnNow(), dow = d.getDay(), m = new Date(d);
+  m.setDate(d.getDate() - ((dow+6)%7));
+  return Array.from({length:7}, (_,i) => {
+    const x = new Date(m); x.setDate(m.getDate()+i);
+    return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
+  });
+}
+function esc(s) { return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+// ── Storage ──
+function load() { try { const r = localStorage.getItem("dv"); if (r) S.entries = JSON.parse(r); } catch(e){} }
+function save() { try { localStorage.setItem("dv", JSON.stringify(S.entries)); } catch(e){} }
+
+// ── Toast ──
+function toast(msg) {
+  const c = document.getElementById("toast-container");
+  c.innerHTML = `<div class="toast">${msg}</div>`;
+  setTimeout(() => { const t = c.querySelector(".toast"); if (t) t.classList.add("hide"); }, 1800);
+  setTimeout(() => c.innerHTML = "", 2200);
+}
+
+// ── Confirm ──
+function showConfirm(msg, onYes) {
+  S.confirmAction = onYes;
+  document.getElementById("confirm-container").innerHTML = `
+    <div class="confirm-overlay" onclick="if(event.target===this){closeConfirm()}">
+      <div class="confirm-box">
+        <p class="confirm-text">${msg}</p>
+        <div class="confirm-buttons">
+          <button class="confirm-btn neutral" onclick="closeConfirm()">Hủy</button>
+          <button class="confirm-btn danger" onclick="doConfirm()">Xóa</button>
+        </div>
+      </div>
+    </div>`;
+}
+function closeConfirm() { S.confirmAction = null; document.getElementById("confirm-container").innerHTML = ""; }
+function doConfirm() { if (S.confirmAction) S.confirmAction(); closeConfirm(); }
+
+// ── Actions ──
+function addEntry() {
+  const d = document.getElementById("di"), s = document.getElementById("si");
+  if (!d || (!d.value.trim() && !(s && s.value.trim()))) return;
+  S.entries.unshift({
+    id: Date.now().toString(), date: getToday(), time: getTime(),
+    category: S.cat, done: d.value.trim(), stuck: s ? s.value.trim() : "",
+  });
+  save(); toast("Đã lưu ✓"); render();
+}
+
+function delEntry(id) {
+  showConfirm("Xóa ghi chú này?", () => {
+    S.entries = S.entries.filter(e=>e.id!==id);
+    S.editId = null; save(); render();
+  });
+}
+
+function startEdit(id) {
+  const e = S.entries.find(x=>x.id===id);
+  if (!e) return;
+  S.editId = id; S.editDone = e.done; S.editStuck = e.stuck; S.editCat = e.category;
+  render();
+}
+
+function saveEdit() {
+  S.entries = S.entries.map(e =>
+    e.id===S.editId ? {...e, done:S.editDone.trim(), stuck:S.editStuck.trim(), category:S.editCat} : e
+  );
+  S.editId = null; save(); toast("Đã cập nhật ✓"); render();
+}
+
+function cancelEdit() { S.editId = null; render(); }
+
+function setCat(k) { S.cat = k; render(); }
+function setEditCat(k) { S.editCat = k; render(); }
+function setView(v) { S.view = v; render(); }
+function toggleDate(d) { S.expDate = S.expDate===d ? null : d; render(); }
+
+// ── Render ──
+function editForm(isSmall) {
+  const cats = CATS.map(c =>
+    `<button class="cat-btn ${S.editCat===c.key?'a-'+c.key:''}" ${isSmall?'style="padding:4px 10px;font-size:12px"':''} onclick="setEditCat('${c.key}')">${c.icon} ${c.label}</button>`
+  ).join("");
+  return `<div class="cat-row" style="margin-bottom:8px">${cats}</div>
+    <textarea rows="2" placeholder="Đã làm..." id="ed" oninput="S.editDone=this.value">${esc(S.editDone)}</textarea>
+    <textarea rows="2" style="margin-top:8px" placeholder="Đang kẹt..." id="es" oninput="S.editStuck=this.value">${esc(S.editStuck)}</textarea>
+    <div class="edit-buttons"><button class="small-btn save" onclick="saveEdit()">Lưu</button><button class="small-btn cancel" onclick="cancelEdit()">Hủy</button></div>`;
+}
+
+function entryHtml(e, hist) {
+  const c = CATS.find(x=>x.key===e.category);
+  if (S.editId===e.id) return `<div class="${hist?'history-entry':'entry-card'}">${editForm(hist)}</div>`;
+  const done = e.done ? `<p class="entry-text"><span class="entry-icon">✓</span> ${esc(e.done)}</p>` : "";
+  const stuck = e.stuck ? `<p class="entry-text stuck"><span class="entry-icon">⟳</span> ${esc(e.stuck)}</p>` : "";
+  return `<div class="${hist?'history-entry':'entry-card'}">
+    <div class="entry-header">
+      <span class="cat-tag" style="color:${c?.color}">${c?.icon} ${c?.label}</span>
+      <div style="display:flex;align-items:center;gap:4px">
+        <span class="entry-time">${e.time}</span>
+        <div class="entry-actions">
+          <button class="action-btn" onclick="startEdit('${e.id}')">✎</button>
+          <button class="action-btn" onclick="delEntry('${e.id}')">✕</button>
+        </div>
+      </div>
+    </div>${done}${stuck}</div>`;
+}
+
+function render() {
+  const today = getToday(), st = streak(S.entries), wd = weekDates();
+  const hasDates = new Set(S.entries.map(e=>e.date));
+  const todayE = S.entries.filter(e=>e.date===today);
+
+  const week = wd.map(d => {
+    const f = fmtDate(d), has = hasDates.has(d), isT = d===today;
+    return `<div class="week-day"><span class="week-day-label">${f.day}</span>
+      <div class="week-dot" style="background:${has?'linear-gradient(135deg,#E8A87C,#D4A5E5)':isT?'rgba(232,168,124,0.2)':'rgba(255,255,255,0.05)'};border:1.5px solid ${isT?'#E8A87C':'transparent'};box-shadow:${has?'0 0 12px rgba(232,168,124,0.3)':'none'}"></div></div>`;
+  }).join("");
+
+  let content = "";
+  if (S.view==="log") {
+    const cats = CATS.map(c =>
+      `<button class="cat-btn ${S.cat===c.key?'a-'+c.key:''}" onclick="setCat('${c.key}')">${c.icon} ${c.label}</button>`
+    ).join("");
+    const todayHtml = todayE.length ? `<div style="margin-top:8px"><h3 class="section-title">Hôm nay đã ghi</h3>${todayE.map(e=>entryHtml(e,false)).join("")}</div>` : "";
+    content = `<div style="animation:fadeIn .3s ease">
+      <div class="cat-row">${cats}</div>
+      <div class="input-card">
+        <label class="input-label">Hôm nay mình đã làm được gì?</label>
+        <textarea id="di" rows="3" placeholder="Viết ngắn gọn thôi, vài dòng là đủ..."></textarea>
+        <label class="input-label" style="margin-top:16px">Cái gì đang kẹt? <span class="optional">(tùy chọn)</span></label>
+        <textarea id="si" rows="2" placeholder="Cái gì chưa xong, chưa hiểu, đang chờ..."></textarea>
+        <button class="submit-btn" onclick="addEntry()">Lưu lại ✦</button>
+      </div>${todayHtml}</div>`;
+  } else {
+    const grouped = {}; S.entries.forEach(e => { if (!grouped[e.date]) grouped[e.date]=[]; grouped[e.date].push(e); });
+    const dates = Object.keys(grouped).sort().reverse();
+    if (!dates.length) {
+      content = `<div class="empty-state"><p class="empty-text">Chưa có gì để nhìn lại</p><p class="empty-subtext">Bắt đầu ghi hôm nay đi</p></div>`;
+    } else {
+      content = `<div style="animation:fadeIn .3s ease">${dates.map(d => {
+        const f = fmtDate(d), es = grouped[d], exp = S.expDate===d, isT = d===today;
+        const dots = es.map(e => { const c = CATS.find(x=>x.key===e.category); return `<span class="mini-dot" style="background:${c?.color||'#888'}"></span>`; }).join("");
+        const inner = exp ? `<div style="animation:slideDown .25s ease;overflow:hidden">${es.map(e=>entryHtml(e,true)).join("")}</div>` : "";
+        return `<div class="date-group"><button class="date-header" onclick="toggleDate('${d}')">
+          <div class="date-info"><span class="date-day">${f.day}</span><span class="date-num">${f.full}${isT?'<span class="today-tag"> hôm nay</span>':''}</span></div>
+          <div class="date-meta"><div class="date-dots">${dots}</div><span class="expand-arrow">${exp?'▾':'▸'}</span></div>
+        </button>${inner}</div>`;
+      }).join("")}</div>`;
+    }
+  }
+
+  document.getElementById("app").innerHTML = `
+    <div class="header">
+      <div><h1 class="title">Dấu Vết</h1><p class="subtitle">ghi lại để nhìn thấy mình đi</p></div>
+      <div class="streak-badge"><span class="streak-number">${st}</span><span class="streak-label">ngày liên tiếp</span></div>
+    </div>
+    <div class="week-row">${week}</div>
+    <div class="tab-row">
+      <button class="tab ${S.view==='log'?'active':''}" onclick="setView('log')">Ghi hôm nay</button>
+      <button class="tab ${S.view==='history'?'active':''}" onclick="setView('history')">Nhìn lại</button>
+    </div>${content}`;
+}
+
+// ── Init ──
+load();
+render();
+
+// Register service worker for offline
+if ('serviceWorker' in navigator) {
+  const sw = `
+    const CACHE = 'dau-vet-v1';
+    const URLS = ['./', './index.html'];
+    self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(URLS)).then(() => self.skipWaiting())));
+    self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+    self.addEventListener('fetch', e => e.respondWith(
+      caches.match(e.request).then(r => r || fetch(e.request).then(res => {
+        const c = res.clone();
+        caches.open(CACHE).then(cache => cache.put(e.request, c));
+        return res;
+      }).catch(() => caches.match('./'))
+    ));
+  `;
+  const blob = new Blob([sw], {type: 'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+}
+</script>
+</body>
+</html>
